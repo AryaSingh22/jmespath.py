@@ -91,11 +91,11 @@ class Functions(metaclass=FunctionRegistry):
         return self._type_check(args, signature, function_name)
 
     def _type_check(self, actual, signature, function_name):
-        for i in range(len(signature)):
-            allowed_types = signature[i]['types']
+        for i, argument in enumerate(actual):
+            # Extra variadic arguments use the final parameter's type.
+            allowed_types = signature[min(i, len(signature) - 1)]['types']
             if allowed_types:
-                self._type_check_single(actual[i], allowed_types,
-                                        function_name)
+                self._type_check_single(argument, allowed_types, function_name)
 
     def _type_check_single(self, current, types, function_name):
         # Type checking involves checking the top level type,

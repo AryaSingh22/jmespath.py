@@ -32,6 +32,15 @@ class TestFunctions(unittest.TestCase):
         # 4. Mention the actual type.
         self.assertIn('received: "number"', str(exception))
 
+    def test_merge_type_checks_all_variadic_arguments(self):
+        for expression, data in (('merge(@[0], @[1])', [{}, []]),
+                                 ('merge(@[0], @[1], @[2])', [{}, {}, 1])):
+            with self.subTest(expression=expression):
+                with self.assertRaises(exceptions.JMESPathTypeError) as e:
+                    jmespath.search(expression, data)
+                self.assertEqual(e.exception.current_value, data[-1])
+                self.assertEqual(e.exception.expected_types, ['object'])
+
     def test_singular_in_error_message(self):
         with self.assertRaises(exceptions.ArityError) as e:
             jmespath.search('length(@, @)', [0, 1])
